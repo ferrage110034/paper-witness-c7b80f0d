@@ -34,7 +34,7 @@ python pptforge.py render "$D/deck.pptx"
 python pptforge.py conformance "$D" --template "$TEMPLATE"
 python pptforge.py consistency "$D"
 python pptforge.py audit "$D" --case /input/case.json
-python pptforge.py publish "$D" /input/case.json --out /app/output
+python pptforge.py publish "$D" --case /input/case.json --out /app/output
 ```
 
 逐页看真实 PDF/PNG，检查替换字体、裁切、遮挡、错序和图表可读性；缺渲染器用 Harness 导出并保留真实预览，无法渲染报 partial。打开 witness.json，按 review_pages 逐条查看引文上下文和页码，复查方向、归属、统计口径及所有图表；未报警也须核查语义。修复写到新版本目录，发布加 --history /app/work/v1 /app/work/v2。对照 result.json、contract_check.json、evidence_map.json 和原始契约，未知字段用 references/OUTPUT_CONTRACT.md 指引补真实值，通用引用不算完成。复开 PPTX 验证页数、可编辑对象和备注；记录变更、版本、证据与不确定性，留有缺陷标 partial。

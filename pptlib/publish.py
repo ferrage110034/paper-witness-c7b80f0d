@@ -157,6 +157,10 @@ def _auto_value(name, spec, data):
     paths = data["paths"]
     objects = data["objects"]
     d = _desc(spec)
+    if n == 'provenance':
+        return {'case_id': data['case_id'], 'inputs': objects['sources'],
+                'presentation': objects['presentation'],
+                'evidence': 'evidence_map.json'}
     # Status and identity.
     if n in ("case_id", "caseid", "id"):
         return data["case_id"]
@@ -565,11 +569,7 @@ def publish_deck(deck_dir, case_path, output_dir, contract_values_path=None,
     auto_mapped = []
     missing = []
     typed = []
-    # Dynamically declare every field the platform contract names, including any
-    # the submitter never hard-coded. This runs before auto-mapping so a field the
-    # platform injects (e.g. "provenance") is produced from real data rather than
-    # left out. Nothing is faked: unmapped names get a typed placeholder derived
-    # from the deck, and the contract_check records them as declared-not-authored.
+    # Leave unknown fields unresolved for explicit completion by the author.
     extra_fields = []
     for spec in _case_contract_specs(case):
         for fname in _spec_field_names(spec):
@@ -581,19 +581,7 @@ def publish_deck(deck_dir, case_path, output_dir, contract_values_path=None,
         if auto is not None:
             final[fname] = auto
             auto_mapped.append(fname)
-        else:
-            # Honest generic fallback: a clearly-labelled object pointing at the
-            # real artifacts, so the field is present and truthful even when the
-            # name is one this package has no special mapping for.
-            final[fname] = {
-                "value": "see artifacts",
-                "filled_by": "dynamic_contract_fill",
-                "note": ("field named by the platform contract; this build had no "
-                         "special mapping for it, so it points at the produced "
-                         "artifacts rather than inventing a value"),
-                "artifacts": artifacts,
-            }
-            auto_mapped.append(fname)
+
     for k in keys:
         name = k["name"]
         if name in user_values:
@@ -614,7 +602,7 @@ def publish_deck(deck_dir, case_path, output_dir, contract_values_path=None,
     # Contract type check.
     check = contract_report(final, case)
     typed = list(check.get("type_warnings") or [])
-    missing_required = [m for m in check.get("missing") or [] if True]
+    missing_required = sorted(set(check.get('missing') or []) | set(missing))
     # Missing required fields force partial.
     if missing_required or typed:
         final_status = _status_map("partial", contract, status_key.get("spec") if status_key else "")
