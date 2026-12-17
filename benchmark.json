@@ -1,0 +1,32 @@
+[
+  {
+    "test": "control",
+    "expected_alert": false,
+    "baseline_alert": false,
+    "witness_alert": false
+  },
+  {
+    "test": "wrong page",
+    "expected_alert": true,
+    "baseline_alert": false,
+    "witness_alert": true
+  },
+  {
+    "test": "unit",
+    "expected_alert": true,
+    "baseline_alert": false,
+    "witness_alert": true
+  },
+  {
+    "test": "value elsewhere",
+    "expected_alert": true,
+    "baseline_alert": false,
+    "witness_alert": true
+  },
+  {
+    "test": "Chinese",
+    "expected_alert": false,
+    "baseline_alert": false,
+    "witness_alert": false
+  }
+]
